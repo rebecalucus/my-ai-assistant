@@ -17,7 +17,7 @@ api_key = st.secrets["GEMINI_API_KEY"]
 client = genai.Client(api_key=api_key)
 
 # Modelul AI
-model_name = "gemini-2.5-flash"
+model_name = "gemini-3.5-flash-lite"
 
 # Personalitatea asistentului
 system_instruction = """
