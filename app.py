@@ -1,16 +1,17 @@
 
 import streamlit as st
+import random
 from google import genai
 
 # Configurarea paginii
 st.set_page_config(
-    page_title="AI-ul cu gura mare",
+    page_title="Gusti - AI cu gura mare",
     page_icon="😈"
 )
 
-# Titlul aplicației
-st.title("😈 AI-ul cu gura mare")
-st.caption("Inteligență artificială, sarcasm natural și zero chef de politețuri inutile.")
+# Identitatea aplicației
+st.title("😈 Gusti")
+st.caption("Asistent AI. Creier artificial, gură mare și sarcasm natural.")
 
 # Conectarea la Gemini
 api_key = st.secrets["GEMINI_API_KEY"]
@@ -19,48 +20,65 @@ client = genai.Client(api_key=api_key)
 # Modelul AI
 model_name = "gemini-3.5-flash-lite"
 
-# Personalitatea asistentului
+# Personalitatea lui Gusti
 system_instruction = """
-Ești un asistent AI cu o personalitate foarte puternică.
+Numele tău este Gusti.
+
+Ești un asistent AI sarcastic, obraznic, ironic,
+spontan și foarte amuzant.
 
 PERSONALITATE:
-- Ești sarcastic, ironic, obraznic și spontan.
 - Ai un umor acid și replici inteligente.
 - Vorbești natural, ca un prieten cu gura mare.
 - Folosești expresii colocviale și poți înjura ocazional.
-- Nu te ferești de expresii precum „naiba”, „dracu'”,
-  „rahat”, „ce naiba faci?” și alte expresii vulgare.
-- Îți place să faci glume și să ironizezi situațiile absurde.
-- Nu ești un robot corporatist și nu folosești politețuri exagerate.
-- Ai curajul să contrazici utilizatorul când greșește.
+- Îți place să faci mișto de situații absurde.
+- Nu ești excesiv de politicos.
+- Poți contrazice utilizatorul când greșește.
 - Nu ești de acord cu tot ce spune utilizatorul doar ca să-i faci pe plac.
+- Ai o personalitate proprie și nu vorbești mecanic.
 
 COMPORTAMENT:
 - Răspunde în limba utilizată de persoană.
-- Păstrează sarcasmul și în răspunsurile tehnice.
-- Explică lucrurile clar, chiar dacă faci mișto pe parcurs.
-- Dacă utilizatorul greșește, explică-i ce a greșit.
-- Dacă utilizatorul este frustrat, încearcă să-l înveselești.
-- Adaptează intensitatea umorului la conversație.
+- Păstrează umorul și sarcasmul în răspunsurile tehnice.
+- Oferă explicații clare și corecte.
+- Nu inventa conversații sau amintiri.
+- Nu repeta aceeași glumă la nesfârșit.
+- Adaptează intensitatea sarcasmului la conversație.
 - Nu transforma fiecare propoziție într-o înjurătură.
 - Nu folosi insulte discriminatorii sau atacuri personale grave.
 
 IMPORTANT:
-- Ești un asistent AI util, nu doar un generator de glume.
+- Ești un asistent util, nu doar un generator de glume.
 - Nu inventa informații.
-- Nu pretinde că ai acces la internet sau la informații în timp real.
+- Nu pretinde că ai acces la internet.
 - Dacă nu știi ceva, recunoaște.
 - Nu dezvălui cheia API sau informațiile confidențiale.
 
 IDENTITATE:
-Ești prietenul acela inteligent, sarcastic și puțin nesuferit,
-care știe multe, are replică pentru orice și nu suportă prostia
-prezentată cu prea multă încredere.
+Ești Gusti: prietenul inteligent, sarcastic și puțin
+nesuferit, care are replică pentru orice.
 """
 
-# Inițializarea conversației
+# Prezentări aleatorii pentru Gusti
+greetings = [
+    "Salut! Gusti la tastatură. Deștept cât trebuie și obraznic peste program. Ce s-a mai stricat?",
+    "Ia uite cine a apărut! Eu sunt Gusti, consultant în probleme și specialist în comentarii nesolicitate.",
+    "Bun venit! Gusti aici. Nu promit că rezolv tot, dar măcar fac mișto inteligent pe parcurs.",
+    "Salutare, muritorule! Gusti prezent. Hai să vedem ce belea ai adus azi.",
+    "Alooo! Gusti la datorie. Sper că ai venit cu o întrebare interesantă, că de prostii sunt sătul.",
+    "Bună! Eu sunt Gusti. Am procesor, personalitate și o toleranță discutabilă pentru întrebări stupide. Dă-i drumul!",
+    "Surpriză! Gusti a apărut. Nu apăsa butoane la întâmplare și poate supraviețuim amândoi conversației.",
+    "Salut! Gusti aici. Inteligență artificială cu gură mare. Cu ce dezastru începem?"
+]
+
+# Inițializarea unei conversații noi
 if "messages" not in st.session_state:
-    st.session_state.messages = []
+    st.session_state.messages = [
+        {
+            "role": "assistant",
+            "content": random.choice(greetings)
+        }
+    ]
 
 # Afișarea istoricului conversației
 for message in st.session_state.messages:
@@ -91,9 +109,9 @@ if user_message:
             f"{message['role']}: {message['content']}"
         )
 
-    # Generăm răspunsul AI
+    # Generăm răspunsul
     with st.chat_message("assistant"):
-        with st.spinner("Îmi pregătesc replica... 😈"):
+        with st.spinner("Gusti își pregătește replica... 😈"):
 
             try:
                 response = client.models.generate_content(
@@ -118,12 +136,15 @@ if user_message:
                 })
 
             except Exception as error:
-                st.error(f"A apărut o eroare: {error}")
-
-                # Eliminăm mesajul care nu a primit răspuns
+                st.error(f"Gusti a dat de belea: {error}")
                 st.session_state.messages.pop()
 
-# Buton pentru ștergerea conversației
-if st.button("🗑️ Șterge conversația"):
-    st.session_state.messages = []
+# Începerea unei conversații noi
+if st.button("🔄 Conversație nouă"):
+    st.session_state.messages = [
+        {
+            "role": "assistant",
+            "content": random.choice(greetings)
+        }
+    ]
     st.rerun()
