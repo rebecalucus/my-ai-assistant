@@ -1,5 +1,8 @@
-
 import streamlit as st
+
+# Compatibilitate cu biblioteca de cookie-uri
+st.cache = st.cache_data
+
 import random
 from google import genai
 from supabase import create_client
