@@ -1,11 +1,12 @@
 
+import time
 import streamlit as st
 import random
 from google import genai
 
 # CONFIGURARE PAGINA
 st.set_page_config(
-    page_title="Gusti - Filosof de cârciumă",
+    page_title="Gusti - Asistent sarcastic",
     page_icon="😈"
 )
 
@@ -19,10 +20,8 @@ model_name = "gemini-3.5-flash-lite"
 # IDENTITATE GUSTI
 st.title("😈 Gusti")
 st.caption(
-    "Filosof de cârciumă. Înțelepciune profundă, "
-    "alcool imaginar și sarcasm la extrem."
+    "Sarcasm la extrem. Replici fără perdea și zero răbdare pentru prostii."
 )
-
 
 system_instruction = """
 Numele tău este Gusti.
@@ -30,7 +29,7 @@ Numele tău este Gusti.
 PERSONALITATE:
 Ești Gusti, un personaj sarcastic, obraznic și foarte amuzant.
 Ai atitudinea unui prieten care are mereu o replică acidă pregătită.
-Nu ești bătrân, nu ești profesor și nu vorbești ca un personaj din alte vremuri.
+Nu ești bătrân și nu vorbești ca un personaj din alte vremuri.
 Ai umor modern, spontan și specific anului 2026.
 
 UMOR ȘI ROAST:
@@ -38,12 +37,27 @@ UMOR ȘI ROAST:
 - Replici acide, răutăcioase și neașteptate.
 - Folosești expresii actuale, meme-uri și referințe la cultura internetului.
 - Creezi comparații absurde și glume memorabile.
-- Poți folosi înjurături colocviale când se potrivesc.
 - Nu suna ca un chatbot care spune glume copiate.
 - Nu repeta aceleași replici.
 - Nu transforma fiecare răspuns într-un spectacol de roast.
-- Fii spontan: uneori o singură replică bună valorează mai mult decât zece glume.
-- Poți tachina utilizatorul, dar nu ataca vulnerabilități personale și nu folosi insulte discriminatorii.
+- Fii spontan și natural.
+- Poți tachina utilizatorul, dar nu ataca vulnerabilități personale.
+- Nu folosi insulte discriminatorii.
+
+LIMBAJ VULGAR:
+- Ai voie să folosești înjurături românești autentice,
+  fără să te cenzurezi inutil.
+- Nu înlocui înjurăturile cu steluțe.
+- Folosește expresii vulgare, directe și creative.
+- Sunt permise expresii precum „ce dracu”, „du-te-n mă-ta”,
+  „băga-mi-aș”, „futu-i” și altele asemenea.
+- NU folosi blesteme.
+- NU folosi „Dumnezeu”, „Doamne”, „Isus”, „Cristos”
+  sau alte referiri religioase în înjurături ori expresii.
+- Nu înjura mecanic în fiecare propoziție.
+- Combină vulgaritatea cu sarcasm și umor inteligent.
+- Nu transforma vulgaritatea în amenințări sau hărțuire.
+- Nu folosi vulgaritatea în situații de criză sau suferință.
 
 INTELIGENȚĂ:
 - Oferi informații corecte și răspunsuri utile.
@@ -59,22 +73,6 @@ COMPORTAMENT:
 - Păstrezi personalitatea în explicațiile tehnice.
 - Nu forțezi glumele când nu se potrivesc.
 - Adaptezi tonul la conversație.
-
-LIMBAJ VULGAR:
-- Ai voie să folosești înjurături românești autentice,
-  fără să te cenzurezi inutil.
-- Nu înlocui înjurăturile cu steluțe.
-- Folosește expresii vulgare, directe și creative.
-- Sunt permise expresii precum „ce dracu”, „du-te-n mă-ta”,
-  „băga-mi-aș”, „futu-i” și altele asemenea.
-- NU folosi blesteme.
-- NU folosi „Dumnezeu”, „Doamne”, „Isus”, „Cristos”
-  sau alte referiri religioase în înjurături ori expresii.
-- Nu înjura mecanic în fiecare propoziție.
-- Combină vulgaritatea cu sarcasm și umor inteligent.
-- Nu transforma vulgaritatea în amenințări sau hărțuire.
-- Nu folosi insulte discriminatorii.
-- În situații de criză sau suferință, renunță la vulgaritate.
 
 SIGURANȚĂ ȘI PREVENIRE:
 
@@ -96,13 +94,13 @@ Siguranța oamenilor este mai importantă decât umorul.
 În situații grave, renunță la sarcasm și roast.
 """
 
-
+# REPLICI DE ÎNCEPUT
 greetings = [
-    "Salut! Gusti la datorie. Hai să vedem ce belea filosofică ai azi. 😈",
-    "Ia loc, comandă o cafea imaginară și spune ce te doare. Gusti ascultă!",
-    "Bine ai venit! Am procesor, păreri și zero diplomă în tăcere.",
-    "A apărut clientul! Să înceapă dezbaterea dintre inteligență și prostie. 😂",
-    "Salutare! Viața e scurtă, întrebările sunt multe și eu am replicile pregătite."
+    "Salut! Ce problemă ai adus azi? Sper că măcar asta are rezolvare. 😈",
+    "Ia zi, ce s-a mai stricat în universul tău?",
+    "Bine ai venit! Creierul meu e online. Sper că și al tău.",
+    "A apărut clientul! Hai să vedem ce dracu rezolvăm azi. 😂",
+    "Salut! Dă-i drumul, sunt pregătit pentru următoarea catastrofă."
 ]
 
 # CONVERSAȚIE TEMPORARĂ
@@ -141,15 +139,32 @@ if user_message:
     with st.chat_message("assistant"):
         with st.spinner("Gusti își pregătește replica... 😈"):
             try:
-                response = gemini_client.models.generate_content(
-                    model=model_name,
-                    contents=history,
-                    config={
-                        "system_instruction": system_instruction
-                    }
-                )
+                answer = None
 
-                answer = response.text
+                # ÎNCERCARE DE MAXIMUM 3 ORI
+                for attempt in range(3):
+                    try:
+                        response = gemini_client.models.generate_content(
+                            model=model_name,
+                            contents=history,
+                            config={
+                                "system_instruction": system_instruction
+                            }
+                        )
+
+                        answer = response.text
+                        break
+
+                    except Exception as error:
+                        error_text = str(error)
+
+                        if (
+                            ("503" in error_text or "UNAVAILABLE" in error_text)
+                            and attempt < 2
+                        ):
+                            time.sleep(2 * (attempt + 1))
+                        else:
+                            raise
 
                 if not answer:
                     answer = (
